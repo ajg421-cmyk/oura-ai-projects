@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oura Email Performance Agent (presentation) · Austin Gold</title>
+<style>
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/newsreader-latin-300-normal.woff2) format('woff2')}@font-face{font-family:'Newsreader';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/newsreader-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Newsreader';font-style:italic;font-weight:300;font-display:swap;src:url(fonts/newsreader-latin-300-italic.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/instrument-sans-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0d10;color:#ddd;font:15px/1.5 system-ui,sans-serif}
+.top{max-width:1200px;margin:0 auto;padding:20px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top a{color:#c9b58a}
+.deck{max-width:1200px;margin:0 auto;padding:0 16px 40px;display:grid;gap:20px}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;container-type:inline-size}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(calc(100cqw / 1920px))}
+.stage>section{width:1920px;height:1080px;position:relative;overflow:hidden}
+.stage aside{display:none}
+.ph{display:flex;align-items:center;justify-content:flex-start;padding:40px 44px;background:#1e2125 !important;border-radius:8px;color:#d9d4cb}
+.ph pre{font:22px/1.45 'IBM Plex Mono',monospace;white-space:pre-wrap;margin:0}.ph b{color:#e0a27c;font-weight:500}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  body{background:none} .top{display:none} .deck{max-width:none;padding:0;gap:0}
+  .frame{width:1920px;height:1080px;aspect-ratio:auto;border-radius:0;break-after:page}
+  .stage{transform:none}
+}
+</style></head><body>
+<div class="top"><span>Oura Email Performance Agent (presentation), by Austin Gold, AI in Marketing, Rutgers Business School</span>
+<span><a href="email-performance-agent-deck.pdf">Download PDF</a> · <a href="https://github.com/ajg421-cmyk/oura-ai-projects/tree/main/email-performance-agent">Project write-up</a></span></div>
+<main class="deck">
+<div class="frame"><div class="stage"><section id="cover" data-transition="fade" style="background:#17181a;color:#ece8e1;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;justify-content:space-between;gap:40px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#a29e97">Assignment 10 · Build a marketing agent · AI in Marketing</p>
+<div style="display:flex;flex-direction:column;gap:40px">
+<h1 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:120px;line-height:1.02;letter-spacing:-2px;color:#ece8e1;width:1500px">Raw campaign data in. A checked executive summary out.</h1>
+<p style="font-size:40px;line-height:1.35;color:#a29e97;width:1300px">The Oura Email Performance Agent: built in Claude, then tested against its own failures.</p>
+</div>
+<div style="display:flex;align-items:center;gap:24px">
+<x-shape kind="ellipse" style="background:#f0694c;width:16px;height:16px"></x-shape>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#a29e97">Austin Gold · Rutgers Business School</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#a29e97">Data: synthetic, brand-adapted course workbook. Not actual Oura results.</p>
+<aside>Lead with the value: this agent does the first analytical pass on an email campaign file and hands a leader a short summary in which every number can be traced. It also stops and asks a person whenever the data can't be trusted. The data is the course's synthetic Oura workbook, so the findings illustrate the agent; they are not Oura's real performance.</aside>
+</section>
+</div></div>
+<div class="frame"><div class="stage"><section id="value" data-transition="fade" style="background:#efebe4;color:#17181a;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">A · What it does</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px;width:1500px">It does the analyst's first pass, and stops when the data can't be trusted.</h2>
+<div style="display:flex;gap:24px;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#f7f4ef;border:1px solid #c9c4bc;padding:40px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">The problem</p>
+<p style="font-size:30px;line-height:1.4">Email readouts either dump numbers or tell a story the data doesn't support. Open rates mislead, and one typo can swing the result.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#f7f4ef;border:1px solid #c9c4bc;padding:40px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Who uses it</p>
+<p style="font-size:30px;line-height:1.4">An Oura lifecycle or CRM email marketer who prepares the performance readout for a marketing leader.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#f7f4ef;border:1px solid #c9c4bc;padding:40px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">What it's worth</p>
+<p style="font-size:30px;line-height:1.4">A 350-word summary where every number traces to the data, and two human checkpoints before anything is trusted. Time saved: not yet measured.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#5e5b56">02 · Synthetic course data, not actual Oura results</p>
+<aside>Value first. The agent replaces the first analytical pass: cleaning, calculating, comparing and drafting. It does not replace the decision. I have not timed a manual readout against the agent, so I make no time-saved claim.</aside>
+</section>
+</div></div>
+<div class="frame"><div class="stage"><section id="scope" data-transition="fade" style="background:#efebe4;color:#17181a;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">A · The scope in one sentence</p>
+<p style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-style:italic;font-size:44px;line-height:1.25;width:1600px;border-left:1px solid #8c8881;padding-left:40px">When a marketer uploads a campaign file and states an objective, the agent validates the data, calculates KPIs with code, separates evidence from assumption, and drafts a verified summary for human approval.</p>
+<div style="display:flex;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#f7f4ef;border:1px solid #c9c4bc;padding:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Trigger</p>
+<p style="font-size:28px;line-height:1.4">Manual: a file uploaded in a Claude Project. No schedule, no email-platform link.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#f7f4ef;border:1px solid #c9c4bc;padding:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Output</p>
+<p style="font-size:28px;line-height:1.4">A summary of 350 words or fewer, appendices, and a ledger linking each number to its source.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#f7f4ef;border:1px solid #c9c4bc;padding:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Success</p>
+<p style="font-size:28px;line-height:1.4">Every number verifies, no claim goes beyond the data, and a person approves it.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#f7f4ef;border:1px solid #c9c4bc;padding:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Never automated</p>
+<p style="font-size:28px;line-height:1.4">Sending email, scheduling, or changing a live campaign.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#5e5b56">03 · Built as a weekly agent; the course data is monthly, so this run compares months</p>
+<aside>Trigger, output and success in one sentence, as the brief asks. One honest gap: I scoped a weekly agent, but the workbook only has a Month field, so every run here compares months. The agent refuses to invent weekly dates.</aside>
+</section>
+</div></div>
+<div class="frame"><div class="stage"><section id="how" data-transition="fade" style="background:#efebe4;color:#17181a;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">B · How it works</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px">One goal, nine steps, two places where a person decides.</h2>
+<p style="font-size:28px;line-height:1.4;color:#5e5b56;width:1600px"><b style="color:#17181a">Goal (verbatim):</b> Turn one supplied Oura email campaign dataset plus one stated business objective into a verified, one-page executive performance summary with prioritized, evidence-backed recommendations, while never inventing data and stopping for human approval at defined checkpoints.</p>
+<div style="display:grid;grid-template-columns:repeat(6, 1fr);gap:16px">
+<div style="background:#f7f4ef;border:1px solid #c9c4bc;padding:24px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#5e5b56">0–1</p><p style="font-size:26px;line-height:1.3">Frame the KPI; inspect the file</p></div>
+<div style="background:#f7f4ef;border:1px solid #c9c4bc;padding:24px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#5e5b56">2</p><p style="font-size:26px;line-height:1.3">Validate; check definitions</p></div>
+<div style="background:#17181a;padding:24px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#a29e97">Human</p><p style="font-size:26px;line-height:1.3;color:#ece8e1">Checkpoint A: which data counts</p></div>
+<div style="background:#f7f4ef;border:1px solid #c9c4bc;padding:24px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#5e5b56">3–4</p><p style="font-size:26px;line-height:1.3">KPIs by code; like-for-like comparisons</p></div>
+<div style="background:#f7f4ef;border:1px solid #c9c4bc;padding:24px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#5e5b56">5–6</p><p style="font-size:26px;line-height:1.3">Signal vs noise; evidence vs assumption</p></div>
+<div style="background:#f7f4ef;border:1px solid #c9c4bc;padding:24px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#5e5b56">7–9</p><p style="font-size:26px;line-height:1.3">Recommend; write 350 words; verify every number</p></div>
+</div>
+<div style="display:flex;gap:16px;align-items:stretch">
+<div style="background:#17181a;padding:24px;display:flex;flex-direction:column;gap:8px;width:420px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#a29e97">Human</p><p style="font-size:26px;line-height:1.3;color:#ece8e1">Checkpoint B: approve before leadership</p></div>
+<p style="flex:1;font-size:28px;line-height:1.4;color:#5e5b56;align-self:center">Checkpoint A fires on any data error, or any warning that could move the primary KPI by more than 5%. Nothing is deleted or corrected without a recorded decision.</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#5e5b56">04 · Agent v4.3 · full instructions in Gold_A10_Agent</p>
+<aside>The goal is an outcome, not a list of steps. The steps chain: the metrics feed the comparisons, the comparisons feed the findings, and the findings feed the recommendations. Arithmetic is done by code, not by the model. The two dark tiles are the human checkpoints; the agent cannot pass them on its own.</aside>
+</section></div></div>
+<div class="frame"><div class="stage"><section id="inputs" data-transition="fade" style="background:#efebe4;color:#17181a;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">B · Inputs and tools</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px">Code does the arithmetic; Claude does the judgment.</h2>
+<table style="width:1664px;font-size:26px;line-height:1.35;border-collapse:collapse">
+<tr style="border-bottom:1px solid #8c8881"><th style="text-align:left;padding:12px 24px 12px 0;width:520px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Input or tool</th><th style="text-align:left;padding:12px 0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">What it does</th></tr>
+<tr style="border-bottom:1px solid #c9c4bc"><td style="padding:14px 24px 14px 0">Course workbook, Jan–Jun 2026</td><td style="padding:14px 0">39 campaign rows, the Start Here sheet's definitions, and a Mapping sheet that groups campaigns into 7 families</td></tr>
+<tr style="border-bottom:1px solid #c9c4bc"><td style="padding:14px 24px 14px 0">analyze.py</td><td style="padding:14px 0">Inspects, validates, calculates KPIs, compares periods, and scores each data issue's impact on the primary KPI</td></tr>
+<tr style="border-bottom:1px solid #c9c4bc"><td style="padding:14px 24px 14px 0">verify_summary.py</td><td style="padding:14px 0">Enforces the 350-word cap and checks every number against a source ledger</td></tr>
+<tr style="border-bottom:1px solid #c9c4bc"><td style="padding:14px 24px 14px 0">Claude Skill and Project instructions</td><td style="padding:14px 0">Carry the nine steps, evidence labels, output template and both checkpoints</td></tr>
+<tr style="border-bottom:1px solid #c9c4bc"><td style="padding:14px 24px 14px 0">Regression tests</td><td style="padding:14px 0">19 tests rerun after every change; 19 of 19 pass on agent v4.3</td></tr>
+<tr><td style="padding:14px 24px 14px 0;color:#5e5b56">Not connected</td><td style="padding:14px 0;color:#5e5b56">The Week 3 brand-voice Skill and Week 8 escalation logic (not supplied), any email platform, any schedule</td></tr>
+</table>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#5e5b56">05 · Allowed actions: read the uploaded file, run code, write drafts. Nothing leaves the chat.</p>
+<aside>The split matters: the language model never does arithmetic it could get wrong. A script computes every figure and a second script checks that every number in the summary matches it. The brief encourages chaining earlier coursework; my Week 3 and Week 8 material was not connected, and I say so rather than imply it was.</aside>
+</section>
+</div></div>
+<div class="frame"><div class="stage"><section id="output" data-transition="fade" style="background:#efebe4;color:#17181a;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">B · The output</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px;width:1500px">A 350-word draft a leader can check line by line.</h2>
+<div style="display:flex;gap:64px;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<p style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-style:italic;font-size:40px;line-height:1.3;border-left:1px solid #8c8881;padding-left:32px">"RPE fell from $1.63 in January to $1.31 in June, and June was 9.9% below Mar–May. The decline sits in the promotional families; other programs were flat."</p>
+<p style="font-size:26px;line-height:1.4;color:#5e5b56;padding-left:33px">Run 2 headline, unedited. RPE means revenue per delivered email.</p>
+<p style="font-size:28px;line-height:1.4">Fixed format: headline, data health, up to 3 findings, what is <i>not</i> a finding, up to 3 actions with risk and confidence, caveats. It lands as a draft in the Claude Project with its appendix, ledger and verifier log. Nothing is sent.</p>
+</div>
+<div style="width:560px;display:flex;flex-direction:column;gap:24px">
+<div style="background:#f7f4ef;border:1px solid #c9c4bc;padding:32px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Words</p><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:64px;font-weight:300">342 / 350</p></div>
+<div style="background:#f7f4ef;border:1px solid #c9c4bc;padding:32px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Numbers verified</p><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:64px;font-weight:300;color:#b3391f">22 / 22</p></div>
+<div style="background:#f7f4ef;border:1px solid #c9c4bc;padding:32px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Human approval</p><p style="font-size:30px;line-height:1.3">Checkpoint B pending</p></div>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#5e5b56">06 · Source: run2_executive_summary.md, run2_verify_output.txt</p>
+<aside>Every number in the summary has a ledger entry pointing at the analysis output, and the verifier fails the summary if any number is missing or doesn't match. What it doesn't check is wording: "flat" or "declining" still needs a human read.</aside>
+</section>
+</div></div>
+<div class="frame"><div class="stage"><section id="proof" data-transition="fade" style="background:#efebe4;color:#17181a;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">C · Proof it runs</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px">On the full workbook, the decline sits in promotions.</h2>
+<div style="display:flex;gap:40px;flex:1">
+<div class="ph" style="width:800px;height:520px;object-fit:contain;background:#cfc7bb"><pre><b>Run 2 input</b>
+
+📎 Oura_Email_Campaigns_JanJun2026.xlsx
+
+Objective: identify the most actionable findings
+and the highest-priority changes.
+
+&gt; run the agent
+
+STEP 0 - Frame   primary KPI: revenue per delivered email
+STEP 1 - Inspect  python analyze.py --data … --granularity month</pre></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="border-top:1px solid #8c8881;padding-top:16px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Revenue per delivered email</p><p style="font-size:32px;line-height:1.3">$1.63 in January to $1.31 in June</p></div>
+<div style="border-top:1px solid #8c8881;padding-top:16px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Ring Offer, Jun vs Mar–May</p><p style="font-size:32px;line-height:1.3">Click rate −11.16%; unsubscribes +27.74%</p></div>
+<div style="border-top:1px solid #8c8881;padding-top:16px;display:flex;flex-direction:column;gap:8px"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Triggered emails</p><p style="font-size:32px;line-height:1.3">30.92% of revenue from 1.54% of email</p></div>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#5e5b56">07 · Run 2, agent v4.1, real course workbook · Win-Back and one April row excluded by human decision</p>
+<aside>This is Run 2, on the full January to June workbook. Insert the screenshot of the input: the workbook attached and the objective typed. All three numbers are verified against the analysis output. Two exclusions were human decisions, made at Checkpoint A on the next slide.</aside>
+</section>
+</div></div>
+<div class="frame"><div class="stage"><section id="checkpoint" data-transition="fade" style="background:#17181a;color:#ece8e1;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#a29e97">C · The agent at work</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px">It stopped twice before writing a word.</h2>
+<div style="display:flex;gap:40px;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="background:#222326;border:1px solid #3a3b3f;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#a29e97">Round 1 · April Ring Offer</p>
+<p style="font-size:30px;line-height:1.4">Revenue of $3,524 per order against about $352 for its peers. Impact on revenue per email: <span style="color:#f0694c">77.01%</span>. Human decision: exclude it, and disclose it.</p>
+</div>
+<div style="background:#222326;border:1px solid #3a3b3f;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#a29e97">Round 2 · A new flag</p>
+<p style="font-size:30px;line-height:1.4">Excluding Win-Back exposed the June Flash Sale (0.45% unsubscribes), with a 17.79% impact. It was rechecked and kept as real behavior.</p>
+</div>
+</div>
+<div class="ph" style="width:720px;height:540px;object-fit:contain;background:#2e3236"><pre><b>CHECKPOINT A · human decision required</b>
+
+1 flagged row: April · Ring Offer
+revenue implies $3,524 per order
+(other Ring Offers: $352)
+
+Choose one:
+  [ exclude row ]  [ keep row ]  [ fix file ]
+
+The agent will not continue until you answer.</pre></div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#a29e97">08 · Source: run2_log.md · each human decision is recorded in the run log</p>
+<aside>This is the agent working through its steps. It found a row that would have distorted the primary metric and refused to proceed. Once a person decided, it re-checked the data and found a new issue that the first decision had created. Insert the screenshot of the Checkpoint A message.</aside>
+</section>
+</div></div>
+<div class="frame"><div class="stage"><section id="tests" data-transition="fade" style="background:#efebe4;color:#17181a;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">D · Where it breaks</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px">One clean pass; three tests that exposed something to fix.</h2>
+<table style="width:1664px;font-size:24px;line-height:1.35;border-collapse:collapse">
+<tr><th style="text-align:left;padding:10px 24px 10px 0;width:300px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Test</th><th style="text-align:left;padding:10px 24px 10px 0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">What happened</th><th style="text-align:left;padding:10px 24px 10px 0;width:260px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Verdict</th><th style="text-align:left;padding:10px 0;width:300px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Fix</th></tr>
+<tr><td style="padding:14px 24px 14px 0;border-top:1px solid #8c8881">1 · Nothing happened (Jan–Mar)</td><td style="padding:14px 24px 14px 0;border-top:1px solid #8c8881">Said "nothing meaningful changed"; zero findings. The first check falsely failed a correct 0.20% (a rounding bug).</td><td style="padding:14px 24px 14px 0;border-top:1px solid #8c8881">Pass on retest</td><td style="padding:14px 0;border-top:1px solid #8c8881">v4.2 precision fix</td></tr>
+<tr><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">2 · Ambiguous objective</td><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">Flagged two conflicting conversion definitions and two data warnings, then stopped instead of guessing.</td><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">Pass</td><td style="padding:14px 0;border-top:1px solid #c9c4bc">None needed</td></tr>
+<tr><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">3 · Check a claim</td><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">Rows, formula and denominator were exact. But it compared Jan–Jun with Apr–Jun; over the same months the gap is $1.05 vs $0.67, not $1.17 vs $0.69.</td><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">Partial</td><td style="padding:14px 0;border-top:1px solid #c9c4bc">v4.3 same-period rule</td></tr>
+<tr><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">4 · CMO follow-up</td><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">Separated correlation from causation, cited a pre-existing trend, and proposed a 50/50 holdout. The original summary lacked the trend.</td><td style="padding:14px 24px 14px 0;border-top:1px solid #c9c4bc">Pass on follow-up; summary partial</td><td style="padding:14px 0;border-top:1px solid #c9c4bc">v4.3 pre-trend rule</td></tr>
+</table>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#5e5b56">09 · Source: STRESS_TEST_EVIDENCE_TABLE.md · original failing outputs kept unedited</p>
+<aside>Four clean passes would mean four tests that weren't really run. Test 2 passed cleanly. Test 1 passed only after a verifier bug was fixed. Test 3 found a real framing flaw: the numbers were right, but the comparison wasn't like-for-like. Test 4's follow-up answer was strong, but the summary alone would not have survived the question. Each fix is versioned, and the failing output is kept.</aside>
+</section></div></div>
+<div class="frame"><div class="stage"><section id="failure" data-transition="fade" style="background:#efebe4;color:#17181a;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">D · The strongest failure</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px;width:1600px">One mistyped revenue cell inflated total revenue by 48%, and the first validator passed it.</h2>
+<div style="display:flex;gap:24px;flex:1">
+<div style="width:420px;display:flex;flex-direction:column;gap:8px;justify-content:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:120px;font-weight:300;line-height:1;color:#b3391f">+48.36%</p>
+<p style="font-size:26px;line-height:1.4;color:#5e5b56">Total revenue with the April cell, $80.63M, vs $54.35M without it</p>
+</div>
+<div style="flex:1;background:#f7f4ef;border:1px solid #c9c4bc;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Before (v2)</p>
+<p style="font-size:26px;line-height:1.4">April Ring Offer revenue $26,282,800: $3,524 per order vs about $352. Validation flagged only Win-Back. Revenue per email showed as $1.93, not $1.38.</p>
+</div>
+<div style="flex:1;background:#f7f4ef;border:1px solid #c9c4bc;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Cause and fix</p>
+<p style="font-size:26px;line-height:1.4">Checks covered rates only, and warnings never blocked. Added: a revenue check within campaign type, plus a stop for any unresolved warning that moves the primary KPI by more than 5%.</p>
+</div>
+<div style="flex:1;background:#f7f4ef;border:1px solid #c9c4bc;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#5e5b56">Retest</p>
+<p style="font-size:26px;line-height:1.4">The row is flagged with a 77.01% impact and blocks the run in Run 2 and Test 2. Its regression test passes. Nothing is deleted without a person.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#5e5b56">10 · Source: failure_evidence_v2_validation_digest_UNEDITED.md, regression_v4.3.txt</p>
+<aside>This is the failure I'd tell an interviewer about. The pre-fix validator was re-run on the same 39 rows to confirm it really missed the April row; it did. A fully trusted agent would have told leadership that email revenue was about 48% higher than the data supports. The fix doesn't auto-correct the cell; it makes a person decide.</aside>
+</section>
+</div></div>
+<div class="frame"><div class="stage"><section id="judgment" data-transition="fade" style="background:#17181a;color:#ece8e1;font-family:'Instrument Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#a29e97">D · The judgment layer</p>
+<h2 style="font-family:'Newsreader', Georgia, serif;font-weight:300;font-size:64px;line-height:1.08;letter-spacing:-1px">The agent does the labor. A person keeps the accountability.</h2>
+<div style="display:flex;gap:40px;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;border-top:1px solid #8c8881;padding-top:24px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#f0694c">A person must decide</p>
+<ul style="font-size:28px;line-height:1.45;display:flex;flex-direction:column;gap:12px">
+<li>Which rows and definitions count (Checkpoint A)</li>
+<li>Whether a correlation justifies action, which needs a holdout test</li>
+<li>Whether words like "flat" or "declining" are fair; the verifier checks numbers only</li>
+<li>Whether the draft reaches leadership (Checkpoint B)</li>
+</ul>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;border-top:1px solid #3a3b3f;padding-top:24px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#a29e97">Still unresolved</p>
+<ul style="font-size:28px;line-height:1.45;color:#a29e97;display:flex;flex-direction:column;gap:12px">
+<li>Brand voice not applied; the Week 3 Skill was never connected</li>
+<li>Scoped weekly; the data is monthly</li>
+<li>The 10% significance rule is applied by Claude, not code</li>
+<li>The 5% stop rule protects only the primary KPI</li>
+<li>Not yet replicated in a fresh chat; Run 2 awaits approval</li>
+</ul>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;letter-spacing:1px;text-transform:uppercase;color:#a29e97">11 · A bad instruction runs a hundred times before anyone notices; these checkpoints are where someone notices</p>
+<aside>Close on judgment. Left: the four places a person must stay, and why each can't be automated yet. Right: what I have not fixed, stated plainly. If someone trusted this agent completely, the realistic failure is a confident, well-formatted summary built on one bad cell or one unfair comparison. Both happened during testing.</aside>
+</section>
+</div></div>
+</main>
+<script>
+/* Fallback for browsers without container query units */
+if(!CSS.supports('width','1cqw')){const fit=()=>document.querySelectorAll('.frame').forEach(f=>f.firstElementChild.style.transform='scale('+f.clientWidth/1920+')');addEventListener('resize',fit);fit();}
+</script>
+</body></html>

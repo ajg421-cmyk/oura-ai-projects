@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build your morning · Student concept for Oura (Rutgers, AI in Marketing)</title>
+<meta name="description" content="Tell us about last night. We'll turn it into a plan for today.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;1,300&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------
+   DESIGN TOKENS
+   Provisional. Replace with the Week 4 Oura design system.
+   v3 (iteration): contrast fixes, cleaner photo placeholder,
+   sign-up link in the first screen of the brief.
+   ------------------------------------------------------------ */
+:root{
+  --day:#F4F4F1;          /* morning paper */
+  --day-2:#EAEAE5;        /* quiet surface */
+  --ink:#1A1D23;          /* primary text, primary button */
+  --ink-2:#5B6069;        /* secondary text */
+  --line:#D6D6CF;         /* hairlines on day */
+  --metal:#9C8A6B;        /* ring metal, used only on the readiness ring */
+  --error:#A23B2A;
+  --night-0:#1C2230; --night-1:#232A39; --night-2:#2B3343; --night-3:#343D4E; --night-4:#3E4859;
+  --moon:#EEEEE9;         /* text on night */
+  --moon-2:#B7BCC6;       /* v3: was #A9AFBA (4.2:1 on night-4), now 4.8:1 */
+
+  --serif:"Spectral", Georgia, "Times New Roman", serif;
+  --sans:"Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  --step--1:0.875rem; --step-0:1rem; --step-1:1.25rem; --step-2:1.625rem;
+  --step-3:clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --gutter:clamp(1.25rem, 4vw, 3rem);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans);font-size:var(--step-0);line-height:1.55;color:var(--ink);
+  background:var(--day);-webkit-font-smoothing:antialiased;
+  transition:background-color .7s var(--ease), color .7s var(--ease);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body.is-night{color:var(--moon)}
+img{max-width:100%;display:block}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+[tabindex="-1"]:focus{outline:none}
+.student-bar{background:#1A1D23;color:#F4F4F1;font-size:.82rem;line-height:1.4;text-align:center;padding:.55rem 1rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- shell ---------- */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.1rem var(--gutter);max-width:76rem;margin:0 auto;
+}
+.wordmark{font-family:var(--serif);font-size:1.35rem;letter-spacing:.14em;font-weight:400;text-decoration:none}
+.proto-tag{font-size:var(--step--1);color:var(--ink-2);border:1px solid var(--line);padding:.15rem .6rem;border-radius:99px}
+body.is-night .proto-tag{color:var(--moon-2);border-color:#4A5366}
+.screen{display:none}
+.screen.is-active{display:block}
+.screen.is-active.fade{animation:fade .45s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  min-height:3.25rem;padding:0 1.75rem;border:0;border-radius:99px;cursor:pointer;
+  background:var(--ink);color:var(--day);font-weight:500;letter-spacing:.01em;
+  transition:transform .15s var(--ease), opacity .2s;
+}
+.btn:hover{opacity:.88}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.55;cursor:progress}
+.btn--moon{background:var(--moon);color:var(--night-0)}
+.textlink{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;color:inherit}
+
+/* ---------- entry ---------- */
+.entry{
+  max-width:76rem;margin:0 auto;padding:0 var(--gutter) 3rem;
+  display:grid;gap:clamp(1.5rem,4vw,4rem);align-items:center;
+  grid-template-columns:1fr;
+}
+.entry__photo{
+  order:-1;border-radius:20px;overflow:hidden;background:var(--day-2);
+  height:clamp(150px, 24svh, 210px);position:relative;
+}
+.entry__photo img{width:100%;height:100%;object-fit:cover}
+.photo-placeholder{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1.25rem;background:
+    radial-gradient(120% 90% at 85% 10%, #FBFAF6 0%, #E6E4DC 55%, #D9D7CE 100%);
+}
+.photo-placeholder .ring-mark{position:absolute;top:50%;left:50%;width:24%;max-width:150px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:10px solid #CFCAC0;box-shadow:inset 0 0 0 1px #BDB6A8}
+.photo-placeholder p{position:relative;font-size:.78rem;line-height:1.4;color:#6D6A62;max-width:28rem}
+@media (max-width:859px){.photo-placeholder .ring-mark{width:min(24%,96px);border-width:7px}}
+.entry h1{
+  font-family:var(--serif);font-weight:300;font-size:var(--step-3);line-height:1.08;
+  letter-spacing:-.01em;max-width:14ch;
+}
+.entry__sub{font-size:var(--step-1);color:var(--ink-2);margin:1rem 0 1.75rem;max-width:30ch;line-height:1.45}
+.entry__meta{margin-top:1rem;font-size:var(--step--1);color:var(--ink-2)}
+@media (min-width:860px){
+  .entry{grid-template-columns:1fr 1.05fr;min-height:calc(100vh - 5rem);padding-bottom:4rem}
+  .entry__photo{order:0;height:min(72vh,640px)}
+}
+
+/* ---------- questions (night) ---------- */
+.q{
+  max-width:40rem;margin:0 auto;padding:1.5rem var(--gutter) 4rem;
+  min-height:calc(100vh - 5rem);display:flex;flex-direction:column;
+}
+.q__progress{display:flex;align-items:center;gap:1rem;margin-bottom:clamp(2rem,8vh,5rem)}
+.q__track{flex:1;height:2px;background:#46506299;border-radius:2px;overflow:hidden}
+.q__fill{height:100%;background:var(--moon);transition:width .5s var(--ease)}
+.q__count{font-size:var(--step--1);color:var(--moon-2);white-space:nowrap}
+.q__back{font-size:var(--step--1);color:var(--moon-2)}
+.q__back[hidden]{display:none}
+.q h2{font-family:var(--serif);font-weight:300;font-size:var(--step-2);line-height:1.2;margin-bottom:.5rem}
+@media (min-width:860px){.q h2{font-size:2.1rem}}
+.q__hint{color:var(--moon-2);font-size:var(--step--1);margin-bottom:1.5rem;min-height:1.4em}
+.opts{display:grid;gap:.75rem;margin-top:1rem}
+.opt{
+  width:100%;text-align:left;min-height:3.75rem;padding:1rem 1.25rem;cursor:pointer;
+  background:transparent;border:1px solid #8E98AB;border-radius:14px;color:var(--moon);
+  display:flex;justify-content:space-between;align-items:center;font-size:1.0625rem;
+  transition:background-color .2s, border-color .2s;
+}
+.opt:not([aria-pressed="true"]):hover{border-color:var(--moon-2);background:#ffffff0a}
+.opt[aria-pressed="true"]{background:var(--moon);color:var(--night-0);border-color:var(--moon)}
+.opt .tick{width:1.1rem;height:1.1rem;border-radius:50%;border:1px solid currentColor;flex:none;opacity:.6}
+.opt[aria-pressed="true"] .tick{background:currentColor;opacity:1;box-shadow:inset 0 0 0 3px var(--moon)}
+.q__continue{margin-top:1.75rem;align-self:flex-start}
+.q__continue[hidden]{display:none}
+
+/* ---------- brief (day) ---------- */
+.brief{max-width:44rem;margin:0 auto;padding:1rem var(--gutter) 2rem}
+.brief__head{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:center;padding:1rem 0 2.5rem}
+.ring{width:clamp(108px,26vw,148px);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .ring__base{stroke:var(--line)}
+.ring .ring__metal{stroke:var(--metal);stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:302}
+.ring.is-drawn .ring__metal{stroke-dashoffset:0;transition:stroke-dashoffset 1.4s var(--ease) .15s}
+.ring__word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);font-size:clamp(1.05rem,3.2vw,1.3rem);line-height:1.15;padding:0 18%}
+.brief__kicker{font-size:var(--step--1);color:var(--ink-2)}
+.brief__title{font-family:var(--serif);font-weight:300;font-size:clamp(1.75rem,1.3rem + 2vw,2.5rem);line-height:1.1;margin:.2rem 0 .5rem}
+.brief__level{color:var(--ink-2);max-width:36ch}
+/* v3 iteration: a link to the sign-up in the first screen of the result */
+.brief__jump{display:inline-block;margin-top:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.brief__jump::after{content:" \2193"}
+.signup{scroll-margin-top:1rem}
+
+.block{padding:2.25rem 0;border-top:1px solid var(--line)}
+.block h3{font-family:var(--serif);font-weight:400;font-size:var(--step-1);margin-bottom:.75rem}
+.why{font-size:1.0625rem;max-width:58ch}
+.why p+p{margin-top:.6rem}
+
+.day{list-style:none;position:relative;margin-top:.5rem}
+.day::before{content:"";position:absolute;left:4.75rem;top:.6rem;bottom:.6rem;width:1px;background:var(--line)}
+.day li{display:grid;grid-template-columns:4.75rem 1fr;gap:1.5rem;padding:.9rem 0;position:relative}
+.day li::before{content:"";position:absolute;left:calc(4.75rem - 4px);top:1.35rem;width:9px;height:9px;border-radius:50%;background:var(--day);border:1px solid var(--ink)}
+.day__time{font-size:var(--step--1);color:var(--ink-2);padding-top:.15rem}
+.day__do{font-weight:600;line-height:1.4}
+.day__why{color:var(--ink-2);margin-top:.25rem;font-size:.95rem}
+
+.signup{background:var(--ink);color:var(--day);border-radius:22px;padding:clamp(1.5rem,5vw,2.5rem);margin:2.25rem 0}
+.signup h3{font-family:var(--serif);font-weight:300;font-size:clamp(1.6rem,1.2rem+1.8vw,2.2rem);line-height:1.15;margin-bottom:.6rem}
+.signup p{color:#C5C8CE;max-width:46ch}
+.field{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.75rem}
+.field label{flex-basis:100%;font-size:var(--step--1);color:#C5C8CE}
+.field input{
+  flex:1 1 16rem;min-height:3.25rem;padding:0 1.1rem;border-radius:99px;border:1px solid #5A5F69;
+  background:transparent;color:var(--day);font-size:1rem;
+}
+.field input::placeholder{color:#8A8F98}
+.field input[aria-invalid="true"]{border-color:#E39A8C}
+.field .btn{background:var(--day);color:var(--ink);flex:0 0 auto}
+.field__msg{flex-basis:100%;font-size:.92rem;min-height:1.4em;color:#F0B4A7}
+.signup__fine{margin-top:.75rem;font-size:.82rem;color:#9EA3AC}
+.signup__fine .textlink{color:#C5C8CE}
+.spinner{width:1rem;height:1rem;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.unseen{list-style:none;display:grid;gap:1.25rem;margin-top:1rem}
+@media (min-width:700px){.unseen{grid-template-columns:repeat(3,1fr);gap:1.75rem}}
+.unseen strong{display:block;font-weight:600;margin-bottom:.3rem}
+.unseen span{color:var(--ink-2);font-size:.95rem}
+.unseen__close{margin-top:1.75rem;font-family:var(--serif);font-size:var(--step-1);font-weight:300;line-height:1.4;max-width:40ch}
+
+.foot{max-width:44rem;margin:0 auto;padding:1.5rem var(--gutter) 3rem;font-size:.82rem;color:var(--ink-2);border-top:1px solid var(--line)}
+.foot p+p{margin-top:.5rem}
+.foot .actions{margin-top:1rem;display:flex;gap:1.25rem;flex-wrap:wrap}
+
+/* ---------- done ---------- */
+.done{max-width:40rem;margin:0 auto;padding:clamp(2rem,10vh,6rem) var(--gutter) 4rem}
+.done .ring{margin-bottom:2rem;width:84px}
+.done h2{font-family:var(--serif);font-weight:300;font-size:var(--step-3);line-height:1.08;margin-bottom:1rem}
+.done p{color:var(--ink-2);font-size:var(--step-1);max-width:34ch}
+.notice{margin-top:2rem;padding:1rem 1.25rem;border:1px dashed var(--line);border-radius:12px;font-size:.92rem;color:var(--ink-2);max-width:40ch}
+.done .actions{margin-top:2.25rem;display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}
+
+dialog{border:0;border-radius:18px;padding:1.75rem;max-width:30rem;width:calc(100% - 2.5rem);color:var(--ink);background:var(--day)}
+dialog::backdrop{background:#1C223099}
+dialog h2{font-family:var(--serif);font-weight:400;font-size:var(--step-1);margin-bottom:.75rem}
+dialog p{color:var(--ink-2);font-size:.95rem}
+dialog p+p{margin-top:.6rem}
+dialog .btn{margin-top:1.25rem;min-height:2.75rem}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .ring .ring__metal{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+
+<div class="student-bar" role="note">Student class project by Austin Gold, Rutgers Business School (AI in Marketing). Not affiliated with or endorsed by Oura. Nothing you enter is sent or stored.</div>
+<header class="topbar">
+  <a class="wordmark" href="#" id="home" aria-label="Oura, start over">OURA</a>
+  <span class="proto-tag" title="Class prototype with sample data. Nothing is sent or stored.">Student prototype</span>
+</header>
+
+<main>
+  <!-- ============ ENTRY ============ -->
+  <section class="screen is-active" id="s-entry" aria-labelledby="entry-h">
+    <div class="entry">
+      <div>
+        <h1 id="entry-h">You have the data. Here’s what to do with it.</h1>
+        <p class="entry__sub">Tell us about last night. We’ll turn it into a plan for today.</p>
+        <button class="btn" id="start">Build my morning</button>
+        <p class="entry__meta">Five questions. About a minute. No account or ring needed.</p>
+      </div>
+      <figure class="entry__photo">
+        <img src="images/hero.jpg" alt="A hand wearing Oura Ring wrapped around a coffee mug in early window light" id="hero-img">
+        <div class="photo-placeholder" id="hero-ph" hidden>
+          <span class="ring-mark" aria-hidden="true"></span>
+          <!-- Photo placeholder. Brief: a hand wearing Oura Ring around a coffee mug, early window light, no screens in frame. Add images/hero.jpg next to this file to replace. -->
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ QUESTIONS ============ -->
+  <section class="screen" id="s-q" aria-live="polite">
+    <div class="q">
+      <div class="q__progress">
+        <button class="textlink q__back" id="back">Back</button>
+        <div class="q__track" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="5" id="track"><div class="q__fill" id="fill"></div></div>
+        <span class="q__count" id="count">1 of 5</span>
+      </div>
+      <h2 id="q-title" tabindex="-1"></h2>
+      <p class="q__hint" id="q-hint"></p>
+      <div class="opts" id="opts" role="group" aria-labelledby="q-title"></div>
+      <button class="btn btn--moon q__continue" id="continue" hidden>Continue</button>
+    </div>
+  </section>
+
+  <!-- ============ BRIEF ============ -->
+  <section class="screen" id="s-brief" aria-labelledby="brief-h">
+    <div class="brief">
+      <div class="brief__head">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 106 106" aria-hidden="true"><circle class="ring__base" cx="53" cy="53" r="48"/><circle class="ring__metal" cx="53" cy="53" r="48"/></svg>
+          <div class="ring__word" id="level-word"></div>
+        </div>
+        <div>
+          <p class="brief__kicker">Estimated from your answers</p>
+          <h2 class="brief__title" id="brief-h" tabindex="-1"></h2>
+          <p class="brief__level" id="level-copy"></p>
+          <a class="brief__jump" href="#signup-h" id="jump">Email me this plan, plus 7 more mornings</a>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Why</h3>
+        <div class="why" id="why"></div>
+      </div>
+
+      <div class="block">
+        <h3>Your day</h3>
+        <ol class="day" id="day"></ol>
+      </div>
+
+      <section class="signup" aria-labelledby="signup-h">
+        <h3 id="signup-h">Get the next seven mornings.</h3>
+        <p>One short note each morning for a week: one thing to try, and why it helps. Starts tomorrow.</p>
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-msg">
+            <button class="btn" type="submit" id="submit">Send my plan</button>
+            <p class="field__msg" id="email-msg" role="alert"></p>
+          </div>
+        </form>
+        <p class="signup__fine">Class prototype: this form doesn’t send or store anything. <button class="textlink" data-open="privacy">How we handle your data</button></p>
+      </section>
+
+      <div class="block">
+        <h3>What your answers couldn’t tell us</h3>
+        <ul class="unseen">
+          <li><strong>Heart rate variability</strong><span>Shifts with stress, alcohol, and training. You can’t feel it. Oura reads it every night.</span></li>
+          <li><strong>Resting heart rate</strong><span>Where it settles overnight, and how late in the night it gets there.</span></li>
+          <li><strong>Body temperature</strong><span>Small shifts from your own baseline, tracked night to night.</span></li>
+        </ul>
+        <p class="unseen__close">Oura reads these while you sleep, so tomorrow’s plan starts from what your body did, not what you remember.</p>
+      </div>
+    </div>
+    <footer class="foot">
+      <p>This is an estimate based only on what you told us. It isn’t a measurement, and it isn’t medical advice. If you regularly sleep poorly or feel unwell, talk to a doctor.</p>
+      <div class="actions">
+        <button class="textlink" id="restart">Start over</button>
+        <button class="textlink" data-open="privacy">How we handle your data</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============ DONE ============ -->
+  <section class="screen" id="s-done" aria-labelledby="done-h">
+    <div class="done">
+      <div class="ring is-drawn" aria-hidden="true">
+        <svg viewBox="0 0 106 106"><circle class="ring__base" cx="53" cy="53" r="48"/><circle class="ring__metal" cx="53" cy="53" r="48"/></svg>
+      </div>
+      <h2 id="done-h" tabindex="-1">Your plan is on its way.</h2>
+      <p>Your first morning note arrives tomorrow at 7am. Each one takes less than a minute to read.</p>
+      <p class="notice">Prototype: no email was sent, and nothing you entered was stored.</p>
+      <div class="actions">
+        <a class="btn" href="https://ouraring.com" target="_blank" rel="noopener" id="meet">Meet Oura Ring</a>
+        <button class="textlink" id="restart-2">Start over</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="privacy" aria-labelledby="privacy-h">
+  <h2 id="privacy-h">How we handle your data</h2>
+  <p>In this prototype, your answers stay in this browser tab and disappear when you close it. The email form doesn’t send or store anything.</p>
+  <p>A live version would link to Oura’s privacy policy here and explain exactly how sleep answers and email addresses are used and kept.</p>
+  <button class="btn" id="privacy-close">Close</button>
+</dialog>
+
+<script>
+(function(){
+  /* ---------- analytics stub (vendor-neutral) ---------- */
+  window.dataLayer = window.dataLayer || [];
+  function track(event, data){ window.dataLayer.push(Object.assign({event:event}, data||{})); }
+
+  /* ---------- content ---------- */
+  var QUESTIONS = [
+    {id:'sleep', title:'When did you fall asleep last night?', opts:[['early','Before 10:30'],['mid','Between 10:30 and midnight'],['late','After midnight']]},
+    {id:'wake',  title:'How did you wake up this morning?', opts:[['natural','On my own'],['alarmok','To an alarm, felt fine'],['alarmrough','To an alarm, felt rough']]},
+    {id:'wakes', title:'How many times did you wake up during the night?', opts:[['0','I didn’t'],['1','Once or twice'],['3','Three or more times']]},
+    {id:'late',  title:'Anything late yesterday?', hint:'Choose all that apply.', multi:true, opts:[['caffeine','Caffeine after 2pm'],['alcohol','Alcohol'],['meal','A late dinner'],['none','None of these']]},
+    {id:'move',  title:'How did you move yesterday?', opts:[['rest','Rest day'],['light','Something light'],['hard','A hard workout']]}
+  ];
+  var NIGHT = ['--night-0','--night-1','--night-2','--night-3','--night-4'];
+
+  var LEVELS = {
+    push:  {word:'Ready to push', copy:'Your night lined up well. Today can carry more than usual.'},
+    steady:{word:'Steady', copy:'A decent night with a couple of things working against it. Plan a normal day and protect tonight.'},
+    ease:  {word:'Ease in', copy:'A few things worked against your sleep. Keep today realistic and set up a better night.'}
+  };
+
+  var WHY = {
+    late:      [3,'You fell asleep after midnight. With a fixed wake-up time, that shortens the night before anything else happens.'],
+    alcohol:   [3,'You had alcohol in the evening. It can make falling asleep easier but tends to make the second half of the night lighter.'],
+    wakes3:    [3,'You woke three or more times, so your sleep was likely more broken than the hours suggest.'],
+    rough:     [2,'You woke to an alarm feeling rough, which can happen when an alarm interrupts deeper sleep.'],
+    caffeine:  [2,'You had caffeine after 2pm. It stays in your system for hours and can make sleep lighter.'],
+    hard:      [1.5,'You trained hard yesterday, so your body may still be recovering.'],
+    meal:      [1,'You ate late, which can make it harder to settle.'],
+    mid:       [1,'You fell asleep a little later than ideal for most schedules.']
+  };
+
+  var ACT = {
+    m_light:  ['Get outside within 30 minutes of waking.','Morning daylight is one of the strongest signals for your body clock, and it makes an earlier bedtime tonight easier.'],
+    m_task:   ['Save your hardest task for late morning.','Grogginess after a rough wake-up usually fades within an hour or two. Give it that time.'],
+    m_coffee: ['Keep it to one coffee, and finish it by noon.','After a broken night it’s tempting to keep going back. A cutoff protects tonight.'],
+    m_base:   ['Get some daylight before you open your inbox.','Ten minutes outside sets the tone for the day and for tonight.'],
+    a_walk:   ['Swap today’s intense session for a 20 to 30 minute walk.','You trained hard on a short night. Easy movement keeps you active while you recover.'],
+    a_caff:   ['Set a 2pm caffeine cutoff today.','Caffeine lingers for hours. An afternoon coffee can still be with you at bedtime.'],
+    a_mod:    ['Keep today’s training moderate.','Yesterday was hard. A lighter day now makes the next hard day count.'],
+    a_push:   ['If you’ve been saving something demanding, do it today.','Your night lined up well. Use it.'],
+    a_base:   ['Take a 10-minute walk after lunch.','It’s an easy way past the afternoon slump without another coffee.'],
+    e_alc:    ['Start winding down 30 minutes earlier, and skip alcohol tonight.','An alcohol-free evening is the simplest way to notice the difference in how you wake up.'],
+    e_meal:   ['Aim to finish dinner two to three hours before bed.','An earlier, lighter dinner makes it easier to settle.'],
+    e_bed:    ['Set a reminder 30 minutes before you want to be asleep.','After a late night, a steadier bedtime is the fastest way back.'],
+    e_base:   ['Keep tonight’s bedtime within half an hour of last night’s.','A consistent schedule is one of the simplest things you can control.']
+  };
+
+  /* ---------- state ---------- */
+  var answers, step;
+  function reset(){ answers = {sleep:null,wake:null,wakes:null,late:[],move:null}; step = 0; }
+  reset();
+
+  var $ = function(id){ return document.getElementById(id); };
+  var root = document.documentElement;
+
+  function show(id, focusId){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('is-active','fade'); });
+    var el = $(id); el.classList.add('is-active','fade');
+    window.scrollTo(0,0);
+    if(focusId){ var f=$(focusId); if(f) f.focus({preventScroll:true}); }
+  }
+  function setNight(i){
+    if(i === null){ document.body.classList.remove('is-night'); document.body.style.backgroundColor=''; return; }
+    document.body.classList.add('is-night');
+    document.body.style.backgroundColor = getComputedStyle(root).getPropertyValue(NIGHT[i]).trim();
+  }
+
+  /* ---------- questions ---------- */
+  function renderQuestion(){
+    var q = QUESTIONS[step];
+    setNight(step);
+    $('q-title').textContent = q.title;
+    $('q-hint').textContent = q.hint || '';
+    $('count').textContent = (step+1) + ' of ' + QUESTIONS.length;
+    $('fill').style.width = ((step+1)/QUESTIONS.length*100) + '%';
+    $('track').setAttribute('aria-valuenow', step+1);
+    $('back').hidden = false;
+    var box = $('opts'); box.innerHTML = '';
+    q.opts.forEach(function(o){
+      var b = document.createElement('button');
+      b.type='button'; b.className='opt'; b.dataset.value=o[0];
+      var selected = q.multi ? answers.late.indexOf(o[0])>-1 : answers[q.id]===o[0];
+      b.setAttribute('aria-pressed', selected ? 'true':'false');
+      b.innerHTML = '<span></span><span class="tick" aria-hidden="true"></span>';
+      b.firstChild.textContent = o[1];
+      b.addEventListener('click', function(){ choose(q, o[0], b); });
+      box.appendChild(b);
+    });
+    $('continue').hidden = !q.multi;
+    $('continue').disabled = q.multi && answers.late.length===0;
+    show('s-q','q-title');
+  }
+
+  var advancing = false;
+  function choose(q, value, btn){
+    if(q.multi){
+      var l = answers.late;
+      if(value==='none'){ answers.late = l.indexOf('none')>-1 ? [] : ['none']; }
+      else{
+        l = l.filter(function(v){return v!=='none';});
+        var i = l.indexOf(value); i>-1 ? l.splice(i,1) : l.push(value);
+        answers.late = l;
+      }
+      document.querySelectorAll('#opts .opt').forEach(function(b){
+        b.setAttribute('aria-pressed', answers.late.indexOf(b.dataset.value)>-1 ? 'true':'false');
+      });
+      $('continue').disabled = answers.late.length===0;
+      return;
+    }
+    if(advancing) return;
+    answers[q.id] = value;
+    document.querySelectorAll('#opts .opt').forEach(function(b){ b.setAttribute('aria-pressed', b===btn?'true':'false'); });
+    track('answer',{question:q.id,value:value});
+    advancing = true;
+    setTimeout(function(){ advancing=false; next(); }, 280);
+  }
+  function next(){
+    if(step < QUESTIONS.length-1){ step++; renderQuestion(); }
+    else buildBrief();
+  }
+
+  /* ---------- logic ---------- */
+  function has(v){ return answers.late.indexOf(v)>-1; }
+  function score(){
+    var s=0, a=answers;
+    if(a.sleep==='late') s+=2; else if(a.sleep==='mid') s+=1;
+    if(a.wake==='alarmrough') s+=2;
+    if(a.wakes==='3') s+=2; else if(a.wakes==='1') s+=1;
+    if(has('caffeine')) s+=1; if(has('alcohol')) s+=2; if(has('meal')) s+=1;
+    if(a.move==='hard') s+=1;
+    return s;
+  }
+  function levelKey(s){ return s<=2 ? 'push' : s<=5 ? 'steady' : 'ease'; }
+  function reasons(){
+    var a=answers, list=[];
+    if(a.sleep==='late') list.push(WHY.late);
+    if(a.sleep==='mid') list.push(WHY.mid);
+    if(has('alcohol')) list.push(WHY.alcohol);
+    if(a.wakes==='3') list.push(WHY.wakes3);
+    if(a.wake==='alarmrough') list.push(WHY.rough);
+    if(has('caffeine')) list.push(WHY.caffeine);
+    if(a.move==='hard') list.push(WHY.hard);
+    if(has('meal')) list.push(WHY.meal);
+    list.sort(function(x,y){return y[0]-x[0];});
+    var top = list.slice(0,2).map(function(r){return r[1];});
+    if(!top.length) top=['Nothing stood out. Regular timing and a quiet evening usually show up as an easier morning.'];
+    return top;
+  }
+  function actions(level){
+    var a=answers, rough=a.wake==='alarmrough', broken=a.wakes==='3', hard=a.move==='hard';
+    var m = a.sleep==='late' ? ACT.m_light : rough ? ACT.m_task : broken ? ACT.m_coffee : ACT.m_base;
+    var af = hard && (rough||broken||a.sleep==='late') ? ACT.a_walk
+           : has('caffeine') ? ACT.a_caff
+           : hard ? ACT.a_mod
+           : level==='push' ? ACT.a_push : ACT.a_base;
+    var e = has('alcohol') ? ACT.e_alc : has('meal') ? ACT.e_meal : a.sleep==='late' ? ACT.e_bed : ACT.e_base;
+    return [['Morning',m],['Afternoon',af],['Evening',e]];
+  }
+
+  /* ---------- brief ---------- */
+  function buildBrief(){
+    var s=score(), key=levelKey(s), L=LEVELS[key];
+    var day = new Date().toLocaleDateString('en-US',{weekday:'long'});
+    $('brief-h').textContent = 'Your ' + day + ' morning';
+    $('level-word').textContent = L.word;
+    $('level-copy').textContent = L.copy;
+    var why=$('why'); why.innerHTML='';
+    reasons().forEach(function(t){ var p=document.createElement('p'); p.textContent=t; why.appendChild(p); });
+    var list=$('day'); list.innerHTML='';
+    actions(key).forEach(function(r){
+      var li=document.createElement('li');
+      li.innerHTML='<span class="day__time"></span><div><p class="day__do"></p><p class="day__why"></p></div>';
+      li.querySelector('.day__time').textContent=r[0];
+      li.querySelector('.day__do').textContent=r[1][0];
+      li.querySelector('.day__why').textContent=r[1][1];
+      list.appendChild(li);
+    });
+    resetForm();
+    setNight(null);
+    show('s-brief','brief-h');
+    var ring=$('ring'); ring.classList.remove('is-drawn'); void ring.offsetWidth;
+    requestAnimationFrame(function(){ ring.classList.add('is-drawn'); });
+    track('brief_view',{level:key,score:s});
+  }
+
+  /* ---------- form ---------- */
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function setMsg(t, invalid){ $('email-msg').textContent=t; $('email').setAttribute('aria-invalid', invalid?'true':'false'); }
+  function resetForm(){ $('email').value=''; setMsg('',false); setLoading(false); }
+  function setLoading(on){
+    var b=$('submit'); b.disabled=on;
+    b.innerHTML = on ? '<span class="spinner" aria-hidden="true"></span>Sending' : 'Send my plan';
+  }
+  $('email').addEventListener('input', function(){ if($('email').getAttribute('aria-invalid')==='true') setMsg('',false); });
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v=$('email').value.trim();
+    if(!v){ setMsg('Enter your email address to get the plan.',true); $('email').focus(); return; }
+    if(!EMAIL.test(v)){ setMsg('That email address looks incomplete. Check the @ and the part after it.',true); $('email').focus(); return; }
+    setMsg('',false); setLoading(true);
+    track('email_submit');
+    /* Stubbed request. TODO: POST to the email service provider. Nothing is sent. */
+    setTimeout(function(){
+      if(/@fail\.test$/i.test(v)){
+        setLoading(false);
+        setMsg('We couldn’t send your plan just now. Check your connection and try again.',false);
+        track('email_error'); return;
+      }
+      track('email_success');
+      show('s-done','done-h');
+    }, 1100);
+  });
+
+  /* ---------- navigation ---------- */
+  $('start').addEventListener('click', function(){ reset(); track('start'); renderQuestion(); });
+  $('continue').addEventListener('click', function(){ track('answer',{question:'late',value:answers.late.join(',')}); next(); });
+  $('back').addEventListener('click', function(){
+    if(step===0){ goHome(); return; }
+    step--; renderQuestion();
+  });
+  function goHome(){ reset(); setNight(null); show('s-entry','start'); }
+  ['restart','restart-2'].forEach(function(id){ $(id).addEventListener('click', function(){ track('restart'); goHome(); }); });
+  $('home').addEventListener('click', function(e){ e.preventDefault(); goHome(); });
+  $('jump').addEventListener('click', function(e){
+    e.preventDefault(); track('jump_to_signup');
+    document.querySelector('.signup').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    $('email').focus({preventScroll:true});
+  });
+  $('meet').addEventListener('click', function(){ track('meet_oura_click'); });
+
+  /* ---------- privacy dialog ---------- */
+  document.querySelectorAll('[data-open="privacy"]').forEach(function(b){
+    b.addEventListener('click', function(){ var d=$('privacy'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); });
+  });
+  $('privacy-close').addEventListener('click', function(){ $('privacy').close ? $('privacy').close() : $('privacy').removeAttribute('open'); });
+
+  /* ---------- hero photo fallback ---------- */
+  var img=$('hero-img');
+  function noPhoto(){ img.hidden=true; $('hero-ph').hidden=false; }
+  img.addEventListener('error', noPhoto);
+  if(img.complete && !img.naturalWidth) noPhoto();
+
+  /* ---------- demo shortcut: open with #demo to jump to a sample brief ---------- */
+  if(location.hash==='#demo'){
+    answers={sleep:'late',wake:'alarmrough',wakes:'1',late:['alcohol'],move:'hard'};
+    buildBrief();
+  }
+})();
+</script>
+</body>
+</html>

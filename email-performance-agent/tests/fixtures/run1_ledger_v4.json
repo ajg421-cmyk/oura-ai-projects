@@ -1,0 +1,237 @@
+[
+ {
+  "text": "2026",
+  "label": "dataset year (Jan–Jun 2026), from source file title"
+ },
+ {
+  "text": "$1.53",
+  "path": [
+   "breakdowns",
+   "month",
+   "2026-03",
+   "revenue_per_delivered"
+  ]
+ },
+ {
+  "text": "$1.24",
+  "path": [
+   "breakdowns",
+   "month",
+   "2026-06",
+   "revenue_per_delivered"
+  ]
+ },
+ {
+  "text": "$3,524",
+  "file": "pre",
+  "path": [
+   "breakdowns",
+   "campaign_name",
+   "Ring Offer — Spring Wellness",
+   "revenue_per_conversion"
+  ]
+ },
+ {
+  "text": "$352",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Ring Offer",
+   "revenue_per_conversion"
+  ]
+ },
+ {
+  "text": "2.00%",
+  "path": [
+   "breakdowns",
+   "campaign_name",
+   "Ring Offer — New Year Reset",
+   "ctr"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "1.62%",
+  "path": [
+   "breakdowns",
+   "campaign_name",
+   "Ring Offer — Ring 5 Launch",
+   "ctr"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "0.19%",
+  "path": [
+   "breakdowns",
+   "campaign_name",
+   "Ring Offer — New Year Reset",
+   "unsubscribe_rate"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "0.32%",
+  "path": [
+   "breakdowns",
+   "campaign_name",
+   "Ring Offer — Ring 5 Launch",
+   "unsubscribe_rate"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "18.0%",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Ring Offer",
+   "click_to_conversion"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "$0.69",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Flash Sale",
+   "revenue_per_delivered"
+  ]
+ },
+ {
+  "text": "$1.17",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Ring Offer",
+   "revenue_per_delivered"
+  ]
+ },
+ {
+  "text": "0.40%",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Flash Sale",
+   "unsubscribe_rate"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "0.24%",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Ring Offer",
+   "unsubscribe_rate"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "1",
+  "label": "reference to finding 1"
+ },
+ {
+  "text": "44,126",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Rediscover Oura Win-Back",
+   "total_unsubscribes"
+  ]
+ },
+ {
+  "text": "6,228",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Rediscover Oura Win-Back",
+   "total_complaints"
+  ]
+ },
+ {
+  "text": "622",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Rediscover Oura Win-Back",
+   "total_conversions"
+  ]
+ },
+ {
+  "text": "0.42%",
+  "expr": "a/b*100",
+  "vars": {
+   "a": [
+    "breakdowns",
+    "campaign_family",
+    "Rediscover Oura Win-Back",
+    "total_revenue"
+   ],
+   "b": [
+    "kpis_overall",
+    "total_revenue"
+   ]
+  }
+ },
+ {
+  "text": "64.0%",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Rediscover Oura Win-Back",
+   "open_rate"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "0.40%",
+  "path": [
+   "breakdowns",
+   "campaign_family",
+   "Rediscover Oura Win-Back",
+   "ctr"
+  ],
+  "scale": 100
+ },
+ {
+  "text": "2",
+  "label": "reference to finding 2"
+ },
+ {
+  "text": "$1,552,400",
+  "path": [
+   "breakdowns",
+   "campaign_name",
+   "Flash Sale — Summer Kickoff",
+   "total_revenue"
+  ]
+ },
+ {
+  "text": "3",
+  "label": "reference to finding 3"
+ },
+ {
+  "text": "~$37,800",
+  "expr": "a/b",
+  "vars": {
+   "a": [
+    "breakdowns",
+    "campaign_family",
+    "Rediscover Oura Win-Back",
+    "total_revenue"
+   ],
+   "b": [
+    "breakdowns",
+    "campaign_family",
+    "Rediscover Oura Win-Back",
+    "campaign_rows"
+   ]
+  }
+ },
+ {
+  "text": "1",
+  "label": "reference to finding 1"
+ }
+]
